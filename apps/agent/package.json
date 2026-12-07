@@ -1,0 +1,33 @@
+{
+  "name": "agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "lint": "eslint --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "enqueue": "tsx scripts/enqueue.ts"
+  },
+  "dependencies": {
+    "@repo/shared": "workspace:*",
+    "bullmq": "^6.7.12",
+    "express": "^5.3.0",
+    "ioredis": "^6.1.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/express": "^5.0.6",
+    "@types/node": "26.4.1",
+    "eslint": "10.9.1",
+    "tsx": "^4.23.15",
+    "typescript": "7.0.2"
+  }
+}

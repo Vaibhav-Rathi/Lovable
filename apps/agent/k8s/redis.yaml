@@ -1,0 +1,42 @@
+# Redis = the job queue. api adds jobs, agent pods take them.
+# Only reachable INSIDE the cluster at redis://redis:6379 (no public access).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+spec:
+  replicas: 1 # one Redis; it is the single source of truth for the queue
+  selector:
+    matchLabels: { app: redis }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      containers:
+        - name: redis
+          image: redis:8-alpine
+          args: ["redis-server", "--appendonly", "yes"]
+          ports:
+            - containerPort: 6379
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          readinessProbe:
+            exec: { command: ["redis-cli", "ping"] }
+            periodSeconds: 5
+          volumeMounts:
+            - { name: data, mountPath: /data }
+      volumes:
+        # Simple: data lives as long as the pod. Fine for a queue of short jobs.
+        # For durability, swap for a PersistentVolumeClaim or a managed Redis.
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis # -> DNS name "redis" inside the cluster
+spec:
+  selector: { app: redis }
+  ports:
+    - port: 6379

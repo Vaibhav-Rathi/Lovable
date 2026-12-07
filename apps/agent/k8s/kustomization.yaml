@@ -1,0 +1,8 @@
+# Apply everything:   kubectl apply -k apps/agent/k8s
+# (The secret is NOT in this list on purpose - create it by hand, see README.)
+namespace: lovable
+resources:
+  - namespace.yaml
+  - redis.yaml
+  - agent-config.yaml
+  - agent.yaml

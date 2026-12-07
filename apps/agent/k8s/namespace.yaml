@@ -1,0 +1,5 @@
+# A "folder" inside the cluster for all our stuff.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lovable

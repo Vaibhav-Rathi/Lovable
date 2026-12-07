@@ -1,0 +1,13 @@
+# Local infrastructure for development.  Start: docker compose up -d   Stop: docker compose down
+services:
+  redis:
+    image: redis:8-alpine
+    container_name: lovable-redis
+    ports:
+      - "127.0.0.1:6379:6379" # only reachable from this computer (Redis has no password)
+    command: ["redis-server", "--appendonly", "yes"] # keep queued jobs across restarts
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:

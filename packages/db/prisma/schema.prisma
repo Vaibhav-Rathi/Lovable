@@ -1,0 +1,91 @@
+// The database schema. Change this file, then run `pnpm db:migrate`.
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// The connection URL lives in prisma.config.ts (Prisma 7 style).
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String?
+  passwordHash      String
+  passwordChangedAt DateTime?
+  projects          Project[]
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+enum ProjectStatus {
+  IDLE
+  RUNNING
+  ERROR
+}
+
+model Project {
+  id         String        @id @default(cuid())
+  name       String
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     ProjectStatus @default(IDLE)
+  sandboxId  String?
+  previewUrl String?
+  s3Key      String?
+  messages   Message[]
+  files      ProjectFile[]
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([userId])
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  TOOL
+  ERROR
+}
+
+model Message {
+  id        Int         @id @default(autoincrement())
+  projectId String
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  role      MessageRole
+  content   String
+  createdAt DateTime    @default(now())
+
+  @@index([projectId, id])
+}
+
+enum OtpRole {
+  REGISTER
+  RESET
+}
+
+model EmailOtp {
+  email     String
+  role      OtpRole
+  codeHash  String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  sentAt    DateTime @default(now())
+
+  @@id([email, role])
+  @@index([expiresAt])
+}
+
+model ProjectFile {
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  path      String
+  content   String
+  updatedAt DateTime @updatedAt
+
+  @@id([projectId, path])
+}

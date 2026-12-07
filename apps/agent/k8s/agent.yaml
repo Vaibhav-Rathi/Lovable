@@ -1,0 +1,40 @@
+# The agent workers. Each pod pulls jobs from Redis and runs the agent loop.
+# Scale:  kubectl -n lovable scale deployment agent --replicas=4
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: agent }
+  template:
+    metadata:
+      labels: { app: agent }
+    spec:
+      # On scale-down/deploy, Kubernetes sends SIGTERM and waits this long before killing.
+      # Our code stops taking new jobs and finishes the running ones (runs take 1-5 min).
+      terminationGracePeriodSeconds: 600
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: agent
+          # Local: built with `docker build`. DigitalOcean: e.g. ghcr.io/<you>/lovable-agent:<tag>
+          image: lovable-agent:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef: { name: agent-config }
+            - secretRef: { name: agent-secrets } # OPENROUTER_API_KEY, INTERNAL_SECRET
+          resources:
+            # The agent mostly WAITS (for the LLM, for the sandbox), so it needs little CPU.
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: 5000 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 10
+            periodSeconds: 20

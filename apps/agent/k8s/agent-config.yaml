@@ -1,0 +1,18 @@
+# Non-secret settings for the agent pods. (Secrets live in the "agent-secrets" Secret.)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-config
+data:
+  OPENROUTER_MODEL: anthropic/claude-opus-5.5
+  MAX_STEPS: "25"
+  WORKER_CONCURRENCY: "2"
+  REDIS_URL: redis://redis:6379
+
+  # Where the agent finds our other services:
+  # - Docker Desktop Kubernetes, api + sandbox running on your laptop with `pnpm dev`:
+  SANDBOX_URL: http://host.docker.internal:7000
+  API_URL: http://host.docker.internal:4000
+  # - DigitalOcean, api + sandbox deployed in the same cluster (later):
+  # SANDBOX_URL: http://sandbox:7000
+  # API_URL: http://api:4000

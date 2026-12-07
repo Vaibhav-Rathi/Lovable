@@ -1,0 +1,9 @@
+# Never send secrets or local build output into a Docker image.
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+.git
